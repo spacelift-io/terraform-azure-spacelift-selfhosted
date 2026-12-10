@@ -57,7 +57,7 @@ When a request arrives, nginx examines the `Host` header and routes it according
 ```hcl
 module "spacelift" {
   source  = "spacelift-io/spacelift-selfhosted/azure"
-  version = "~> 4.0"
+  version = "~> 5.0"
   # Configurations omitted for brevity
 
   vcs_gateway_domain = "vcs-gateway.example.com"

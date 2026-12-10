@@ -21,8 +21,7 @@ variable "k8s_namespace" {
 
 variable "db_sku_name" {
   type        = string
-  default     = "B_Standard_B2s"
-  description = "The SKU name of the postgres flexible server"
+  description = "The SKU name of the postgres flexible server, in the tier_size form. Example values include 'GP_Standard_D2ads_v5', 'B_Standard_B2als_v2'."
 }
 
 variable "postgres_version" {
@@ -37,11 +36,10 @@ variable "k8s_default_node_pool" {
     min_count                   = optional(number, 1)
     max_count                   = optional(number, 3)
     max_pods                    = optional(number)
-    vm_size                     = optional(string, "Standard_A2_v2")
+    vm_size                     = string
     auto_scaling_enabled        = optional(bool, false)
     upgrade_settings_max_surge  = optional(string, "10")
   })
-  default     = {}
   description = <<-EOT
   {
       name : "The name of the default k8s node pool"
@@ -49,7 +47,7 @@ variable "k8s_default_node_pool" {
       min_count : "The minimum number of nodes which should exist in this Node Pool"
       max_count : "The maximum number of nodes which should exist in this Node Pool"
       max_pods: "The maximum number of pods that can run on each node"
-      vm_size : "The size of the Virtual Machine"
+      vm_size : "The size of the Virtual Machine, for example 'Standard_D2as_v5'. Required."
       upgrade_settings_max_surge : "The maximum number or percentage of nodes which will be added to the Node Pool size during an upgrade"
   }
   EOT
