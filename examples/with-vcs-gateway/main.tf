@@ -29,6 +29,11 @@ module "spacelift" {
   location            = var.location
   resource_group_name = "spacelift-vcs-gateway-${random_string.seed.result}"
   postgres_version    = var.postgres_version
+  db_sku_name         = "GP_Standard_D2ads_v5"
+
+  k8s_default_node_pool = {
+    vm_size = "Standard_D2as_v5"
+  }
 
   vcs_gateway_domain = var.vcs_gateway_domain
 }

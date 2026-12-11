@@ -1,29 +1,27 @@
 # ☁️ Terraform module for Spacelift on Azure
 
 > [!IMPORTANT]
-> ## Upgrading to v4.0.0 - azurerm provider 5.x
+> ## Upgrading to v5.0.0 - database and node sizes are required
 >
-> The module now requires the `azurerm` provider `~>5.0`. **Bump the `azurerm`
-> version constraint in your root module** and run `tofu init -upgrade`. Other
-> `azurerm` resources in your configuration may need changes too - see the
-> [5.0 upgrade guide](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/guides/5.0-upgrade-guide).
+> `db_sku_name` and `k8s_default_node_pool.vm_size` no longer have defaults.
+> Azure retires hardware generations regularly, so a default baked into the
+> module goes stale, and changing it would resize your database or nodes on a
+> module upgrade.
 >
-> Expect one in-place change in the plan: `allow_nested_items_to_be_public` on the
-> storage account goes to `false`, the new provider default. All containers are
-> private already, so nothing changes for Spacelift.
+> **If you relied on the old defaults, set them explicitly** to keep what you
+> have. The plan should then show no changes:
 >
-> azurerm 5.x no longer registers Azure Resource Providers by default. On a fresh
-> subscription, set `resource_provider_registrations = "legacy"` in your
-> `provider "azurerm"` block, or register the providers yourself.
-
-> [!IMPORTANT]
-> ## Upgrading to v3.0.0 - standalone scheduler removed
+> ```hcl
+> db_sku_name = "B_Standard_B2s"
 >
-> The cron scheduler runs inside the drain, and the `spacelift-self-hosted` Helm
-> chart no longer deploys the scheduler Deployment. **Requires Self-Hosted v6.4.0
-> or newer**, the first release whose drain always runs the cron scheduler.
-> Nothing has to be configured for it - the generated `spacelift-drain` secret
-> carries no scheduler key at all.
+> k8s_default_node_pool = {
+>   vm_size = "Standard_A2_v2"
+> }
+> ```
+>
+> `B_Standard_B2s` runs on Burstable (Bv1) hardware, which Azure starts moving
+> to Basv2 in January 2027. Switching to a Basv2 size such as
+> `B_Standard_B2als_v2` ahead of that lets you pick the timing of the restart.
 
 ---
 
@@ -43,12 +41,17 @@ information on how to configure the state storage.
 ```hcl
 module "spacelift" {
   source  = "spacelift-io/spacelift-selfhosted/azure"
-  version = "~> 4.1"
+  version = "~> 5.0"
 
   app_domain          = "spacelift.mycompany.com"
   location            = "polandcentral"
   resource_group_name = "spacelift-rg"
   postgres_version    = "18"
+  db_sku_name         = "GP_Standard_D2ads_v5"
+
+  k8s_default_node_pool = {
+    vm_size = "Standard_D2as_v5"
+  }
 }
 ```
 
@@ -80,12 +83,17 @@ images from an external registry instead, such as `oci.spacelift.io`, set `creat
 ```hcl
 module "spacelift" {
   source  = "spacelift-io/spacelift-selfhosted/azure"
-  version = "~> 4.1"
+  version = "~> 5.0"
 
-  app_domain                = "spacelift.mycompany.com"
-  location                  = "polandcentral"
-  resource_group_name       = "spacelift-rg"
-  postgres_version          = "18"
+  app_domain          = "spacelift.mycompany.com"
+  location            = "polandcentral"
+  resource_group_name = "spacelift-rg"
+  postgres_version    = "18"
+  db_sku_name         = "GP_Standard_D2ads_v5"
+
+  k8s_default_node_pool = {
+    vm_size = "Standard_D2as_v5"
+  }
 
   create_container_registry           = false
   spacelift_registry_pull_secret_name = "spacelift-registry"
