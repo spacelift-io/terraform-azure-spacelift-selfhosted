@@ -48,7 +48,7 @@ module "spacelift" {
   app_domain          = "spacelift.mycompany.com"
   location            = "polandcentral"
   resource_group_name = "spacelift-rg"
-  postgres_version    = "17"
+  postgres_version    = "18"
 }
 ```
 
@@ -85,7 +85,7 @@ module "spacelift" {
   app_domain                = "spacelift.mycompany.com"
   location                  = "polandcentral"
   resource_group_name       = "spacelift-rg"
-  postgres_version          = "17"
+  postgres_version          = "18"
 
   create_container_registry           = false
   spacelift_registry_pull_secret_name = "spacelift-registry"

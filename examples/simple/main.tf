@@ -33,5 +33,5 @@ module "spacelift" {
   app_domain          = "spacelift.example.com"
   location            = "westeurope"
   resource_group_name = "self-hosted-v3-tf-testing-${random_string.seed.result}"
-  postgres_version    = "17"
+  postgres_version    = "18"
 }

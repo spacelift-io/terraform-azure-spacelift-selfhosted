@@ -61,6 +61,9 @@ module "aks" {
     upgrade_settings_max_surge  = var.k8s_default_node_pool.upgrade_settings_max_surge
     vm_size                     = var.k8s_default_node_pool.vm_size
   }
+  oidc_issuer_enabled             = var.k8s_oidc_issuer_enabled
+  automatic_upgrade_channel       = var.k8s_automatic_upgrade_channel
+  maintenance_window_auto_upgrade = var.k8s_maintenance_window_auto_upgrade
 }
 
 module "postgres" {

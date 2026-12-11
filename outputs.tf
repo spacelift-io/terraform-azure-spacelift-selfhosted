@@ -34,10 +34,20 @@ output "db_name" {
   description = "The name of the postgres server"
 }
 
+output "db_address" {
+  value       = module.postgres.postgres_address
+  description = "The hostname of the postgres server"
+}
+
 ### Storage ###
 output "container_storage_account_name" {
   value       = module.container_storage.storage_account_name
   description = "The name of the storage account"
+}
+
+output "container_storage_account_url" {
+  value       = module.container_storage.storage_account_url
+  description = "The blob endpoint URL of the storage account, without a trailing slash"
 }
 
 output "large_queue_messages_bucket" {
