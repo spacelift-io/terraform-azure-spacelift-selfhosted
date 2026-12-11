@@ -4,9 +4,23 @@ resource "azurerm_kubernetes_cluster" "self-hosted" {
   resource_group_name = var.resource_group.name
   dns_prefix          = "spacelift${var.seed}"
 
-  # azurerm 5.0 flipped the default to true. Keep the 4.x behavior, since
-  # the OIDC issuer can't be disabled on a cluster once it's enabled.
-  oidc_issuer_enabled = false
+  oidc_issuer_enabled       = var.oidc_issuer_enabled
+  automatic_upgrade_channel = var.automatic_upgrade_channel
+
+  dynamic "maintenance_window_auto_upgrade" {
+    for_each = var.maintenance_window_auto_upgrade != null ? [var.maintenance_window_auto_upgrade] : []
+
+    content {
+      frequency    = maintenance_window_auto_upgrade.value.frequency
+      interval     = maintenance_window_auto_upgrade.value.interval
+      duration     = maintenance_window_auto_upgrade.value.duration
+      day_of_week  = maintenance_window_auto_upgrade.value.day_of_week
+      day_of_month = maintenance_window_auto_upgrade.value.day_of_month
+      week_index   = maintenance_window_auto_upgrade.value.week_index
+      start_time   = maintenance_window_auto_upgrade.value.start_time
+      utc_offset   = maintenance_window_auto_upgrade.value.utc_offset
+    }
+  }
 
   default_node_pool {
     name                        = var.default_node_pool.name

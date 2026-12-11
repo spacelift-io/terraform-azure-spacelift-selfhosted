@@ -27,7 +27,7 @@ variable "db_sku_name" {
 
 variable "postgres_version" {
   type        = string
-  description = "PostgreSQL major version for the flexible server. Example values include '15', '16', '17'."
+  description = "PostgreSQL major version for the flexible server. Example values include '16', '17', '18'."
 }
 
 variable "k8s_default_node_pool" {
@@ -51,6 +51,45 @@ variable "k8s_default_node_pool" {
       max_pods: "The maximum number of pods that can run on each node"
       vm_size : "The size of the Virtual Machine"
       upgrade_settings_max_surge : "The maximum number or percentage of nodes which will be added to the Node Pool size during an upgrade"
+  }
+  EOT
+}
+
+variable "k8s_oidc_issuer_enabled" {
+  type        = bool
+  default     = false
+  description = "Whether to enable the OIDC issuer on the AKS cluster. Azure does not allow disabling it again once it is enabled, so set this to true if your cluster already has it on."
+}
+
+variable "k8s_automatic_upgrade_channel" {
+  type        = string
+  default     = null
+  description = "The automatic upgrade channel of the AKS cluster: 'patch', 'rapid', 'node-image' or 'stable'. Leave it null to keep automatic upgrades off."
+}
+
+variable "k8s_maintenance_window_auto_upgrade" {
+  type = object({
+    frequency    = string
+    interval     = number
+    duration     = number
+    day_of_week  = optional(string)
+    day_of_month = optional(number)
+    week_index   = optional(string)
+    start_time   = optional(string)
+    utc_offset   = optional(string)
+  })
+  default     = null
+  description = <<-EOT
+  The maintenance window for automatic upgrades of the AKS cluster. Leave it null to let Azure pick the time.
+  {
+      frequency : "How often the window recurs: 'Daily', 'Weekly', 'AbsoluteMonthly' or 'RelativeMonthly'"
+      interval : "The interval between windows, in units of the frequency"
+      duration : "The length of the window in hours"
+      day_of_week : "The day of the week for Weekly and RelativeMonthly windows"
+      day_of_month : "The day of the month for AbsoluteMonthly windows"
+      week_index : "The week of the month for RelativeMonthly windows: 'First', 'Second', 'Third', 'Fourth' or 'Last'"
+      start_time : "The time the window starts at, in HH:mm format"
+      utc_offset : "The UTC offset of start_time, for example '+00:00'"
   }
   EOT
 }

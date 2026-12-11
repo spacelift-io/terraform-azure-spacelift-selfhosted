@@ -22,3 +22,24 @@ variable "default_node_pool" {
     upgrade_settings_max_surge  = string
   })
 }
+
+variable "oidc_issuer_enabled" {
+  type = bool
+}
+
+variable "automatic_upgrade_channel" {
+  type = string
+}
+
+variable "maintenance_window_auto_upgrade" {
+  type = object({
+    frequency    = string
+    interval     = number
+    duration     = number
+    day_of_week  = optional(string)
+    day_of_month = optional(number)
+    week_index   = optional(string)
+    start_time   = optional(string)
+    utc_offset   = optional(string)
+  })
+}
